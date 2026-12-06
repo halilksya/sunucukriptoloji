@@ -1,14 +1,20 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using CryptoRelayServer.Crypto;
+using CryptoRelayServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.UseUrls("http://0.0.0.0:5050");
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<IAes, StdAes>();
+builder.Services.AddSingleton<SessionService>();
 
 var app = builder.Build();
 
