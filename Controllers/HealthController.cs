@@ -18,8 +18,8 @@ public class HealthController : ControllerBase
     [HttpGet]
     public IActionResult Get()
     {
-        byte[] key = aes.GenerateKey();
-        byte[] iv = aes.GenerateIv();
+        byte[] key = CryptoRandom.GenerateAesKey();
+        byte[] iv = CryptoRandom.GenerateIv();
         byte[] plainBytes = Encoding.UTF8.GetBytes("Deneme 1234");
         byte[] cipherBytes = aes.Encrypt(plainBytes, key, iv);
         byte[] decryptedBytes = aes.Decrypt(cipherBytes, key, iv);
@@ -28,7 +28,7 @@ public class HealthController : ControllerBase
         {
             status = "ok",
             implementation = aes.GetType().Name,
-            keySizeInBits = aes.KeySizeInBits,
+            keySizeInBytes = aes.KeySizeInBytes,
             mode = aes.Mode.ToString(), 
             padding = aes.Padding.ToString(),
             keyHex = Convert.ToHexString(key),

@@ -4,15 +4,11 @@ namespace CryptoRelayServer.Crypto;
 
 public interface IAes
 {
-    public int KeySizeInBits { get; }
+    public uint KeySizeInBytes { get; }
 
     public CipherMode Mode { get; }
 
     public PaddingMode Padding { get; }
-
-    public byte[] GenerateKey();
-
-    public byte[] GenerateIv();
 
     public byte[] Encrypt(byte[] plainData, byte[] key, byte[] iv);
 
