@@ -27,6 +27,15 @@ public sealed class SessionService
         return session;
     }
 
+    public bool SetAesKey(string clientId, byte[] aesKey)
+    {
+        if(!sessions.TryGetValue(clientId, out ClientSession? session))
+            return false;
+
+        session.AesKey = aesKey;
+        return true;
+    }
+
     public IReadOnlyCollection<ClientSession> GetAll()
     {
         return sessions.Values.ToList();

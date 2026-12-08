@@ -4,5 +4,6 @@ public sealed record SendTextRequest
 (
     string SenderId,
     string RecipientId,
-    string Text
+    string? Text = null,
+    byte[]? CipherText = null
 );

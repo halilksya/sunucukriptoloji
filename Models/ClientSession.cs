@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CryptoRelayServer.Models;
 
 public sealed class ClientSession
@@ -6,4 +8,9 @@ public sealed class ClientSession
     public required SessionMode Mode { get; init; }
     public required KeyExchangeMethod Method { get; init; }
     public required DateTimeOffset ConnectedAt { get; init; }
+
+    [JsonIgnore]
+    public byte[]? AesKey { get; set; }
+
+    public bool KeyEstablished => AesKey is not null;
 }

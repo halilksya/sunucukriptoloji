@@ -14,6 +14,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddSingleton<IAes, StdAes>();
+builder.Services.AddSingleton<PayloadCipher>();
 builder.Services.AddSingleton<SessionService>();
 builder.Services.AddSingleton<MessageStore>();
 builder.Services.AddSingleton<FileStorageService>();
