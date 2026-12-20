@@ -23,7 +23,7 @@ Güvenli bir istemci, sunucu onun AES anahtarını alana kadar mesaj gönderemez
 ## Kullanım sırası
 
 1. `connect` ile bağlan.
-2. Güvenli moddaysan anahtar değişimini tamamla. (Anahtar değişimi endpoint'leri henüz eklenmedi, şimdilik anahtar debug endpoint'iyle atanır.)
+2. Güvenli moddaysan anahtar değişimini tamamla. (Anahtar değişimi endpoint'leri henüz eklenmedi.)
 3. Metin ya da PDF gönder.
 4. Alıcı `inbox`'ı düzenli aralıklarla (1–2 sn) sorgular. Dosya mesajı varsa `file` ile indirir.
 5. Alıcı her mesaj için `ack` gönderir.
@@ -108,15 +108,3 @@ Mesajın durumu: `pending` → `delivered` → `acknowledged`.
 ### `GET /api/session` ve `GET /api/health`
 
 Bağlı istemcilerin listesi ve sunucu kontrolü. Test içindir.
-
-## Geçici debug endpoint'leri
-
-Anahtar değişimi eklenene kadar güvenli modu test etmek için ekledim. Teslimden önce kaldırılmalıdır. (DebugController.cs silinip dotnet build edilmesi yeterlidir.)
-
-| Endpoint | Görev |
-| --- | --- |
-| `POST /api/debug/sessions/{clientId}/key` | İstemciye rastgele AES anahtarı atar |
-| `POST /api/debug/encrypt-text` | `{ clientId, text }` → `cipherText` |
-| `POST /api/debug/decrypt-text` | `{ clientId, cipherText }` → `text` |
-| `POST /api/debug/encrypt-file` | multipart `clientId`, `file` → şifreli dosya |
-| `POST /api/debug/decrypt-file` | multipart `clientId`, `file` → PDF |
