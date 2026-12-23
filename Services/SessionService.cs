@@ -36,6 +36,11 @@ public sealed class SessionService
         return true;
     }
 
+    public void Remove(string clientId)
+    {
+        sessions.TryRemove(clientId, out _);
+    }
+
     public IReadOnlyCollection<ClientSession> GetAll()
     {
         return sessions.Values.ToList();

@@ -1,9 +1,11 @@
 using System.Text;
 using CryptoRelayServer.Crypto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CryptoRelayServer.Controllers;
 
+[AllowAnonymous]
 [ApiController]
 [Route("api/health")]
 public class HealthController : ControllerBase

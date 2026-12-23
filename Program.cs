@@ -1,28 +1,53 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.OpenApi;
+using CryptoRelayServer.Auth;
 using CryptoRelayServer.Crypto;
 using CryptoRelayServer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.UseUrls("http://0.0.0.0:5050");
+builder.WebHost.UseUrls("http://0.0.0.0:5050", "https://0.0.0.0:5051");
 
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Filters.Add(new AuthorizeFilter()))
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        Description = "/api/auth/login yanıtındaki token"
+    });
+    
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("bearer", document)] = []
+    });
+});
 
 builder.Services.AddSingleton<IAes, StdAes>();
 builder.Services.AddSingleton<PayloadCipher>();
 builder.Services.AddSingleton<SessionService>();
 builder.Services.AddSingleton<MessageStore>();
 builder.Services.AddSingleton<FileStorageService>();
+builder.Services.AddSingleton<AccountService>();
+
+builder.Services.AddAuthentication(TokenAuthenticationHandler.SchemeName)
+    .AddScheme<AuthenticationSchemeOptions, TokenAuthenticationHandler>(TokenAuthenticationHandler.SchemeName, null);
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
