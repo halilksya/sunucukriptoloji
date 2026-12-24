@@ -1,5 +1,6 @@
 using CryptoRelayServer.Models;
 using CryptoRelayServer.Services;
+using CryptoRelayServer.Auth;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CryptoRelayServer.Controllers;
@@ -20,10 +21,7 @@ public class SessionController : ControllerBase
     [HttpPost("connect")]
     public IActionResult Connect(ConnectRequest request)
     {
-        string clientId = request.ClientId.Trim();
-
-        if(clientId.Length == 0)
-            return BadRequest("clientId boş olamaz!");
+        string clientId = User.GetUsername();
 
         if(request.Mode == SessionMode.Insecure && request.Method != KeyExchangeMethod.None)
             return BadRequest("Güvensiz modda anahtar dağıtım yöntemi seçilemez!");

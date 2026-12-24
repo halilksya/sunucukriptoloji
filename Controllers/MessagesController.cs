@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using CryptoRelayServer.Auth;
 using CryptoRelayServer.Crypto;
 using CryptoRelayServer.Models;
 using CryptoRelayServer.Services;
@@ -86,7 +87,7 @@ public class MessagesController : ControllerBase
     [HttpPost("text")]
     public IActionResult SendText(SendTextRequest request)
     {
-        (ClientSession? sender, ClientSession? recipient, string? participantError) = ResolveParticipants(request.SenderId, request.RecipientId);
+        (ClientSession? sender, ClientSession? recipient, string? participantError) = ResolveParticipants(User.GetUsername(), request.RecipientId);
         if(participantError is not null || sender is null || recipient is null)
             return BadRequest(participantError);
 
@@ -143,7 +144,7 @@ public class MessagesController : ControllerBase
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> SendFile([FromForm] SendFileRequest request)
     {
-        (ClientSession? sender, ClientSession? recipient, string? participantError) = ResolveParticipants(request.SenderId, request.RecipientId);
+        (ClientSession? sender, ClientSession? recipient, string? participantError) = ResolveParticipants(User.GetUsername(), request.RecipientId);
         if(participantError is not null || sender is null || recipient is null)
             return BadRequest(participantError);
 
@@ -195,9 +196,10 @@ public class MessagesController : ControllerBase
         return Ok(message);
     }
 
-    [HttpGet("inbox/{clientId}")]
-    public IActionResult GetInbox(string clientId)
+    [HttpGet("inbox")]
+    public IActionResult GetInbox()
     {
+        string clientId = User.GetUsername();
         ClientSession? recipient = sessionService.Find(clientId);
 
         if(recipient is null)
@@ -218,8 +220,9 @@ public class MessagesController : ControllerBase
     }
 
     [HttpGet("{messageId:guid}/file")]
-    public IActionResult DownloadFile(Guid messageId, [FromQuery] string clientId)
+    public IActionResult DownloadFile(Guid messageId)
     {
+        string clientId = User.GetUsername();
         RelayMessage? message = messageStore.Find(messageId);
 
         if(message is null || message.Kind != MessageKind.File || message.FileContent is null)
@@ -250,8 +253,9 @@ public class MessagesController : ControllerBase
     }
 
     [HttpPost("{messageId:guid}/ack")]
-    public IActionResult Acknowledge(Guid messageId, [FromQuery] string clientId)
+    public IActionResult Acknowledge(Guid messageId)
     {
+        string clientId = User.GetUsername();
         AcknowledgeResult result = messageStore.Acknowledge(messageId, clientId);
 
         switch(result)
@@ -278,6 +282,10 @@ public class MessagesController : ControllerBase
 
         if(message is null)
             return NotFound("Mesaj bulunamadı.");
+
+        string clientId = User.GetUsername();
+        if(message.SenderId != clientId && message.RecipientId != clientId)
+            return StatusCode(StatusCodes.Status403Forbidden, "Bu mesajı sadece gönderen veya alıcı görebilir.");
 
         return Ok(message);
     }
