@@ -61,6 +61,8 @@ public class AuthController : ControllerBase
         if(token is null)
             return Unauthorized("Kullanıcı adı veya şifre hatalı.");
 
+        sessionService.Remove(username);
+
         logger.LogInformation("Giriş yapıldı: {Username}", username);
 
         return Ok(new LoginResponse(username, token));
@@ -70,9 +72,8 @@ public class AuthController : ControllerBase
     public IActionResult Logout()
     {
         string username = User.Identity!.Name!;
-        string token = TokenAuthenticationHandler.ReadToken(Request)!;
 
-        accountService.Logout(token);
+        accountService.Logout(username);
         sessionService.Remove(username);
 
         logger.LogInformation("Çıkış yapıldı: {Username}", username);

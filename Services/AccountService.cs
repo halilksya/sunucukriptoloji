@@ -73,12 +73,12 @@ public sealed class AccountService
         }
     }
 
-    public void Logout(string token)
+    public void Logout(string username)
     {
         lock(syncRoot)
         {
-            if(usernamesByToken.Remove(token, out string? username))
-                tokensByUsername.Remove(username);
+            if(tokensByUsername.Remove(username, out string? token))
+                usernamesByToken.Remove(token);
         }
     }
 }

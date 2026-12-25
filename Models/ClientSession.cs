@@ -12,5 +12,7 @@ public sealed class ClientSession
     [JsonIgnore]
     public byte[]? AesKey { get; set; }
 
+    [JsonIgnore]
+    public ulong LastTokenCounter { get; set; }
     public bool KeyEstablished => AesKey is not null;
 }

@@ -32,8 +32,28 @@ public sealed class SessionService
         if(!sessions.TryGetValue(clientId, out ClientSession? session))
             return false;
 
-        session.AesKey = aesKey;
+        lock(session)
+        {
+            session.AesKey = aesKey;
+            session.LastTokenCounter = 0;
+        }
+
         return true;
+    }
+
+    public bool TryAdvanceTokenCounter(string clientId, ulong counter)
+    {
+        if(!sessions.TryGetValue(clientId, out ClientSession? session))
+            return false;
+
+        lock(session)
+        {
+            if(counter <= session.LastTokenCounter)
+                return false;
+
+            session.LastTokenCounter = counter;
+            return true;
+        }
     }
 
     public void Remove(string clientId)

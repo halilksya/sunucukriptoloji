@@ -23,10 +23,24 @@ Authorization: Bearer <token>
 Token, girişte döner. Kimlik bu token'dan alınır, isteklerde gönderen ya da istemci adı gönderilmez. Sadece alıcı, `recipientId` alanında kullanıcı adıyla belirtilir.
 
 - Kayıt ve giriş sadece HTTPS (5051) üzerinden kabul edilir, HTTP'den gelirse `403` döner. Sunucu geliştirme sertifikası kullandığı için istemcide sertifika güveni ayarlanmalıdır.
-- Bir hesabın aynı anda tek oturumu olur: yeni giriş, eski token'ı geçersiz kılar.
+- Bir hesabın aynı anda tek oturumu olur: yeni giriş, eski token'ı geçersiz kılar ve oturumu (mod ve AES anahtarı) siler. Girişten sonra yeniden `connect` yapılmalıdır.
 - Çıkış yapınca token geçersiz olur ve oturum (mod ve AES anahtarı) silinir. Okunmamış mesajlar silinmez, tekrar girişte inbox'ta bulunur.
 - Hesaplar sunucunun belleğinde tutulur, sunucu yeniden başlayınca silinir.
-- Token HTTP üzerinden gittiği için Wireshark'ta görünür.
+- Güvensiz modda ve anahtar değişimi tamamlanana kadar token Wireshark'ta görünür. Sonrasında şifreli gönderilir.
+
+### Güvenli modda şifreli token
+
+`complete` başarılı olduktan sonra `Bearer` başlığı `401` alır. Bütün istekler (`logout` ve yeniden `connect` dahil) şu başlığı taşımalıdır:
+
+```
+Authorization: Encrypted <kullanıcı adı>:<Base64 şifreli veri>
+```
+
+- Kullanıcı adı URL kodlanır.
+- Şifrelenen metin `<token>:<sayaç>` biçimindedir. Oturumun AES anahtarıyla, aşağıdaki şifreli veri biçiminde şifrelenir.
+- Sayaç, her anahtar değişiminden sonra 1'den başlar ve her istekte artar. Sunucu, son kabul ettiği sayaçtan büyük olmayan isteği `401` ile reddeder.
+- Aynı anda giden istekler sunucuya farklı sırayla varabilir. Bu yüzden istekler sırayla gönderilmeli ya da `401` alınca yeni bir sayaçla bir kez daha denenmelidir.
+- Yeniden `connect` yapılınca anahtar silinir, yeni anahtar değişimi bitene kadar tekrar `Bearer` kullanılır.
 
 ## Güvenli modda şifreli veri biçimi
 
@@ -43,7 +57,7 @@ Güvenli bir istemci, sunucu onun AES anahtarını alana kadar mesaj gönderemez
 1. Bir kez kayıt ol (`register`, HTTPS).
 2. Giriş yap (`login`, HTTPS) ve dönen token'ı sakla.
 3. `connect` ile mod seç.
-4. Güvenli moddaysan anahtar değişimini tamamla (`init`, ardından `complete`).
+4. Güvenli moddaysan anahtar değişimini tamamla (`init`, ardından `complete`). Bundan sonra token'ı şifreli gönder.
 5. Metin ya da PDF gönder.
 6. Alıcı `inbox`'ı düzenli aralıklarla (1–2 sn) sorgular. Dosya mesajı varsa `file` ile indirir.
 7. Alıcı her mesaj için `ack` gönderir.
@@ -76,7 +90,7 @@ Kullanıcı adı veya şifre hatalıysa `401` döner.
 
 ### `POST /api/auth/logout`
 
-Gövdesi yoktur, token başlıktan alınır.
+Gövdesi yoktur, kullanıcı başlıktaki token'dan belirlenir.
 
 ### `POST /api/session/connect`
 
