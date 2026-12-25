@@ -15,6 +15,7 @@ public sealed class KeyExchangeService
         {
            KeyExchangeMethod.Rsa => new RsaKeyExchange(),
            KeyExchangeMethod.Dh => new DhKeyExchange(),
+           KeyExchangeMethod.Ecc => new EccKeyExchange(),
             _ => throw new NotSupportedException($"{method} anahtar dağıtım yöntemi henüz desteklenmiyor.")
         };
     }
