@@ -4,6 +4,7 @@ import { hideNotice, showCertificateNotice, showNotice, showView, withBusy } fro
 
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
+const connectionForm = document.getElementById("connection-form");
 const logoutButton = document.getElementById("logout");
 
 let session = store.loadSession();
@@ -17,9 +18,10 @@ function render() {
 
     setTabHidden("login", session !== null);
     setTabHidden("register", session !== null);
+    setTabHidden("connection", session === null);
     logoutButton.hidden = session === null;
 
-    showView(session ? null : "login");
+    showView(session ? "connection" : "login");
 }
 
 function setSession(value) {
@@ -85,6 +87,20 @@ registerForm.addEventListener("submit", event => {
             loginForm.elements.password.focus();
         } catch (error) {
             handleAuthError(error);
+        }
+    });
+});
+
+connectionForm.addEventListener("submit", event => {
+    event.preventDefault();
+
+    withBusy(event.submitter, async () => {
+        try {
+            await api.connect(new FormData(connectionForm).get("mode"));
+            setSession({ ...session, connected: true });
+            showNotice("Bağlandı.");
+        } catch (error) {
+            handleError(error);
         }
     });
 });

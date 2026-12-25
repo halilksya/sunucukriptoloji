@@ -58,3 +58,7 @@ export async function login(username, password) {
 export async function logout() {
     await send("/api/auth/logout", { method: "POST" });
 }
+
+export async function connect(mode) {
+    await send("/api/session/connect", { method: "POST", json: { mode } });
+}

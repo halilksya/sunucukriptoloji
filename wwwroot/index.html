@@ -22,6 +22,7 @@
             <nav class="tabs" aria-label="Sayfalar">
                 <button type="button" data-tab="login">Giriş</button>
                 <button type="button" data-tab="register">Kayıt ol</button>
+                <button type="button" data-tab="connection" hidden>Bağlantı</button>
                 <button type="button" id="logout" hidden>Çıkış</button>
             </nav>
         </header>
@@ -72,6 +73,26 @@
                         <h2>Not</h2>
                         <p>Sunucu kapanınca hesaplar silinir.</p>
                     </aside>
+                </div>
+
+                <div class="view" data-view="connection" hidden>
+                    <section class="box">
+                        <h2>Bağlantı</h2>
+                        <form id="connection-form" class="form">
+                            <fieldset class="modes">
+                                <legend>Mod</legend>
+                                <label class="mode">
+                                    <input type="radio" name="mode" value="insecure" checked>
+                                    <span><strong>Güvensiz</strong> Şifresiz iletim.</span>
+                                </label>
+                                <label class="mode is-disabled">
+                                    <input type="radio" name="mode" value="secure" disabled>
+                                    <span><strong>Güvenli</strong> Yakında.</span>
+                                </label>
+                            </fieldset>
+                            <button type="submit">Bağlan</button>
+                        </form>
+                    </section>
                 </div>
             </main>
         </div>

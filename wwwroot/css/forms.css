@@ -65,6 +65,25 @@ main button:disabled { opacity: .6; cursor: progress; }
 .notice.is-error { color: var(--ember); background: #241815; border-color: #7a4c3c; }
 .notice a { color: inherit; }
 
+.modes { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.modes legend { margin-bottom: 6px; font-weight: 600; }
+
+.form .mode {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 11px 14px;
+    font-weight: 400;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+}
+
+.mode strong { display: block; }
+.mode input { margin-top: 6px; accent-color: var(--moss); }
+.mode:has(:checked) { background: #1d2722; border-color: var(--moss); }
+.mode.is-disabled { color: var(--ink-soft); background: transparent; border-style: dashed; }
+
 @media (max-width: 720px) {
     .columns { grid-template-columns: 1fr; gap: 0; }
 }
