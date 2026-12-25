@@ -126,6 +126,26 @@ a { color: var(--fog); }
     outline-offset: 2px;
 }
 
+.clock {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    display: grid;
+    padding: 5px 14px 6px;
+    color: var(--fog);
+    text-align: center;
+    background: var(--deep);
+    border: 1px solid var(--moss);
+    border-radius: 2px;
+}
+
+.clock-time {
+    font: 400 21px/1.2 "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.clock-date { font-size: 15px; line-height: 1.2; }
+
 @media (max-width: 720px) {
     .page { padding-top: 84px; }
     .masthead { flex-direction: column; align-items: flex-start; gap: 4px; }
