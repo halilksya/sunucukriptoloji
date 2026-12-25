@@ -1,0 +1,37 @@
+.mailboxes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.messages {
+    display: grid;
+    gap: 8px;
+    max-height: 380px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.message {
+    padding: 8px 12px;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--moss);
+    border-radius: 2px;
+}
+
+.message-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 16px;
+    color: var(--ink-soft);
+}
+
+.message-head strong { color: var(--ink); overflow-wrap: anywhere; }
+
+.message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.message button { margin-top: 6px; padding: 3px 12px; font-size: 16px; }

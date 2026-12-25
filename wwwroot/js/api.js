@@ -76,3 +76,17 @@ export async function sendFile(recipientId, file) {
     const response = await send("/api/messages/file", { method: "POST", form });
     return response.json();
 }
+
+export async function fetchInbox() {
+    const response = await send("/api/messages/inbox");
+    return response.json();
+}
+
+export async function downloadFile(messageId) {
+    const response = await send(`/api/messages/${messageId}/file`);
+    return response.blob();
+}
+
+export async function acknowledge(messageId) {
+    await send(`/api/messages/${messageId}/ack`, { method: "POST" });
+}

@@ -16,3 +16,21 @@ export function saveSession(session) {
 export function clearSession() {
     sessionStorage.removeItem(SESSION_KEY);
 }
+
+// Sunucu her mesajı bir kez verir, bu yüzden gelenler burada saklanır.
+function messagesKey(box, username) {
+    return `papirus.${box}.${username}`;
+}
+
+export function loadMessages(box, username) {
+    return read(messagesKey(box, username), []);
+}
+
+export function saveMessages(box, username, messages) {
+    sessionStorage.setItem(messagesKey(box, username), JSON.stringify(messages));
+}
+
+export function clearMessages(username) {
+    for (const box of ["inbox", "outbox"])
+        sessionStorage.removeItem(messagesKey(box, username));
+}

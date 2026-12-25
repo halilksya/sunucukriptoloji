@@ -117,6 +117,7 @@ logoutButton.addEventListener("click", () => {
     withBusy(logoutButton, async () => {
         try {
             await api.logout();
+            store.clearMessages(session.username);
             setSession(null);
             showNotice("Çıkış yapıldı.");
         } catch (error) {
