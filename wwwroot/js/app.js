@@ -62,9 +62,6 @@ for (const tab of document.querySelectorAll("[data-tab]"))
         showView(tab.dataset.tab);
     });
 
-for (const link of document.querySelectorAll(".certificate-link"))
-    link.href = api.certificateUrl;
-
 loginForm.addEventListener("submit", event => {
     event.preventDefault();
     const { username, password } = Object.fromEntries(new FormData(loginForm));
