@@ -62,3 +62,17 @@ export async function logout() {
 export async function connect(mode) {
     await send("/api/session/connect", { method: "POST", json: { mode } });
 }
+
+export async function sendText(recipientId, text) {
+    const response = await send("/api/messages/text", { method: "POST", json: { recipientId, text } });
+    return response.json();
+}
+
+export async function sendFile(recipientId, file) {
+    const form = new FormData();
+    form.append("recipientId", recipientId);
+    form.append("file", file);
+
+    const response = await send("/api/messages/file", { method: "POST", form });
+    return response.json();
+}

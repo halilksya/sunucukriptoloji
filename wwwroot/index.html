@@ -22,6 +22,7 @@
             <nav class="tabs" aria-label="Sayfalar">
                 <button type="button" data-tab="login">Giriş</button>
                 <button type="button" data-tab="register">Kayıt ol</button>
+                <button type="button" data-tab="messages" hidden>Mesajlar</button>
                 <button type="button" data-tab="connection" hidden>Bağlantı</button>
                 <button type="button" id="logout" hidden>Çıkış</button>
             </nav>
@@ -91,6 +92,29 @@
                                 </label>
                             </fieldset>
                             <button type="submit">Bağlan</button>
+                        </form>
+                    </section>
+                </div>
+
+                <div class="view" data-view="messages" hidden>
+                    <section class="box">
+                        <h2>Yeni mesaj</h2>
+                        <form id="send-form" class="form">
+                            <label>Alıcı
+                                <input name="recipient" maxlength="32" autocomplete="off" placeholder="Kullanıcı adı" required>
+                            </label>
+                            <div class="send-row">
+                                <label>Mesaj
+                                    <textarea name="text" rows="3"></textarea>
+                                </label>
+                                <button type="submit">Gönder</button>
+                            </div>
+                            <div class="send-row">
+                                <label>PDF
+                                    <input name="file" type="file" accept="application/pdf,.pdf">
+                                </label>
+                                <button type="button" id="send-file">PDF gönder</button>
+                            </div>
                         </form>
                     </section>
                 </div>

@@ -1,5 +1,6 @@
 import * as api from "./api.js";
 import * as store from "./store.js";
+import * as messages from "./messages.js";
 import { hideNotice, showCertificateNotice, showNotice, showView, withBusy } from "./ui.js";
 
 const loginForm = document.getElementById("login-form");
@@ -19,9 +20,16 @@ function render() {
     setTabHidden("login", session !== null);
     setTabHidden("register", session !== null);
     setTabHidden("connection", session === null);
+    setTabHidden("messages", !session?.connected);
     logoutButton.hidden = session === null;
 
-    showView(session ? "connection" : "login");
+    if (session?.connected) {
+        messages.start(session.username, handleError);
+        showView("messages");
+    } else {
+        messages.stop();
+        showView(session ? "connection" : "login");
+    }
 }
 
 function setSession(value) {

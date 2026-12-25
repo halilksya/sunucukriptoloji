@@ -84,6 +84,16 @@ main button:disabled { opacity: .6; cursor: progress; }
 .mode:has(:checked) { background: #1d2722; border-color: var(--moss); }
 .mode.is-disabled { color: var(--ink-soft); background: transparent; border-style: dashed; }
 
+.send-row {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 12px;
+    align-items: end;
+}
+
+.send-row button { justify-self: stretch; }
+
 @media (max-width: 720px) {
     .columns { grid-template-columns: 1fr; gap: 0; }
+    .send-row { grid-template-columns: 1fr; }
 }
