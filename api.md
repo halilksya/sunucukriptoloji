@@ -162,6 +162,6 @@ Bağlı istemcilerin listesi ve sunucu kontrolü. Test içindir. `health` token 
 Sunucu çalışınca `http://<sunucu-ip>:5050` adresinden açılır, dosyaları `wwwroot` klasöründedir. Ayrı bir kurulum ya da derleme gerektirmez.
 
 - Kayıt ve giriş HTTPS (5051) üzerinden yapılır. Geliştirme sertifikası kullanıldığı için her tarayıcıda bir kez ilk kayıt ya da giriş denemesinde çıkan **Sertifikayı onayla** bağlantısına girilip uyarı onaylanmalıdır.
-- Şimdilik sadece güvensiz mod kullanılabilir. Güvenli mod, anahtar değişimi yöntemleri eklenince açılacaktır.
+- Güvenli modda RSA ve Diffie-Hellman kullanılabilir. Şifreleme tarayıcıda `wwwroot/lib` içindeki node-forge kütüphanesiyle yapılır.
 - Metin mesajı ekrana gelince, PDF ise indirilince `ack` gönderilir.
 - Oturum ve mesajlar tarayıcı sekmesinde saklanır. Aynı bilgisayarda iki hesabı denemek için iki ayrı sekme açılabilir.

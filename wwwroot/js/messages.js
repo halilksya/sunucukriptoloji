@@ -1,4 +1,5 @@
 import * as api from "./api.js";
+import { decryptFile, decryptText, encryptFile, encryptText } from "./crypto.js";
 import * as store from "./store.js";
 import { showNotice, withBusy } from "./ui.js";
 
@@ -17,10 +18,12 @@ const inboxList = document.getElementById("inbox");
 const outboxList = document.getElementById("outbox");
 
 let currentUser = null;
+let aesKey = null;
 let onError = null;
 let inbox = [];
 let outbox = [];
 let timer = null;
+let running = Promise.resolve();
 let offline = false;
 
 function createItem(name, createdAt, body) {
@@ -70,7 +73,9 @@ function renderInbox() {
 
 async function download(message) {
     try {
-        const url = URL.createObjectURL(await api.downloadFile(message.messageId));
+        // Sunucu dosyayı mesajın geldiği andaki değil, şu anki moda göre gönderir.
+        const content = await api.downloadFile(message.messageId);
+        const url = URL.createObjectURL(aesKey ? await decryptFile(aesKey, content) : content);
         const link = document.createElement("a");
         link.href = url;
         link.download = message.fileName;
@@ -110,7 +115,7 @@ function renderOutbox() {
     document.getElementById("outbox-empty").hidden = outbox.length > 0;
 }
 
-function addToOutbox(message, body) {
+function addToOutbox(user, message, body) {
     outbox.push({
         messageId: message.messageId,
         recipientId: message.recipientId,
@@ -118,7 +123,7 @@ function addToOutbox(message, body) {
         status: message.status,
         body
     });
-    store.saveMessages("outbox", currentUser, outbox);
+    store.saveMessages("outbox", user, outbox);
     renderOutbox();
 }
 
@@ -136,18 +141,25 @@ async function refreshStatuses() {
     }
 }
 
+function readMessage({ cipherText, ...message }) {
+    const text = cipherText ? decryptText(aesKey, cipherText) : message.text;
+    return { ...message, text, received: message.kind === "text" };
+}
+
 async function poll() {
     const user = currentUser;
 
     try {
         const received = await api.fetchInbox();
-        if (currentUser !== user) return;
 
+        // Sunucu bu mesajları bir daha vermez, bu yüzden arada durdurulmuş olsa bile önce saklanır.
         if (received.length > 0) {
-            inbox.push(...received.map(message => ({ ...message, received: message.kind === "text" })));
+            inbox.push(...received.map(readMessage));
             store.saveMessages("inbox", user, inbox);
             renderInbox();
         }
+
+        if (currentUser !== user) return;
 
         await acknowledgeReceived();
         await refreshStatuses();
@@ -164,24 +176,31 @@ async function poll() {
         offline = error.status === 0;
     }
 
-    if (currentUser === user) timer = setTimeout(poll, POLL_INTERVAL);
+    if (currentUser === user) timer = setTimeout(runPoll, POLL_INTERVAL);
 }
 
-export function start(username, errorHandler) {
+function runPoll() {
+    running = poll();
+}
+
+export function start(session, errorHandler) {
     stop();
-    currentUser = username;
+    currentUser = session.username;
+    aesKey = session.aesKey ?? null;
     onError = errorHandler;
-    inbox = store.loadMessages("inbox", username);
+    inbox = store.loadMessages("inbox", currentUser);
     renderInbox();
-    outbox = store.loadMessages("outbox", username);
+    outbox = store.loadMessages("outbox", currentUser);
     renderOutbox();
-    poll();
+    runPoll();
 }
 
+// Süren sorgu bitince çözülen bir Promise döner.
 export function stop() {
     currentUser = null;
     clearTimeout(timer);
     offline = false;
+    return running;
 }
 
 function readRecipient() {
@@ -203,8 +222,10 @@ sendForm.addEventListener("submit", event => {
     }
 
     withBusy(sendForm.querySelector("[type=submit]"), async () => {
+        const user = currentUser;
         try {
-            addToOutbox(await api.sendText(recipient, text), text);
+            const content = aesKey ? { cipherText: encryptText(aesKey, text) } : { text };
+            addToOutbox(user, await api.sendText(recipient, content), text);
             sendForm.elements.text.value = "";
             showNotice("Mesaj gönderildi.");
         } catch (error) {
@@ -229,8 +250,10 @@ sendFileButton.addEventListener("click", () => {
     }
 
     withBusy(sendFileButton, async () => {
+        const user = currentUser;
         try {
-            addToOutbox(await api.sendFile(recipient, file), file.name);
+            const content = aesKey ? await encryptFile(aesKey, file) : file;
+            addToOutbox(user, await api.sendFile(recipient, content, file.name), file.name);
             sendForm.elements.file.value = "";
             showNotice("PDF gönderildi.");
         } catch (error) {

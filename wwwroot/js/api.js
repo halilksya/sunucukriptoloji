@@ -59,19 +59,28 @@ export async function logout() {
     await send("/api/auth/logout", { method: "POST" });
 }
 
-export async function connect(mode) {
-    await send("/api/session/connect", { method: "POST", json: { mode } });
+export async function connect(mode, method) {
+    await send("/api/session/connect", { method: "POST", json: { mode, method } });
 }
 
-export async function sendText(recipientId, text) {
-    const response = await send("/api/messages/text", { method: "POST", json: { recipientId, text } });
+export async function initKeyExchange() {
+    const response = await send("/api/key-exchange/init", { method: "POST" });
     return response.json();
 }
 
-export async function sendFile(recipientId, file) {
+export async function completeKeyExchange(clientPayload) {
+    await send("/api/key-exchange/complete", { method: "POST", json: { clientPayload } });
+}
+
+export async function sendText(recipientId, content) {
+    const response = await send("/api/messages/text", { method: "POST", json: { recipientId, ...content } });
+    return response.json();
+}
+
+export async function sendFile(recipientId, file, fileName) {
     const form = new FormData();
     form.append("recipientId", recipientId);
-    form.append("file", file);
+    form.append("file", file, fileName);
 
     const response = await send("/api/messages/file", { method: "POST", form });
     return response.json();
