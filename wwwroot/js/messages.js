@@ -21,6 +21,7 @@ let onError = null;
 let inbox = [];
 let outbox = [];
 let timer = null;
+let running = Promise.resolve();
 let offline = false;
 
 function createItem(name, createdAt, body) {
@@ -110,7 +111,7 @@ function renderOutbox() {
     document.getElementById("outbox-empty").hidden = outbox.length > 0;
 }
 
-function addToOutbox(message, body) {
+function addToOutbox(user, message, body) {
     outbox.push({
         messageId: message.messageId,
         recipientId: message.recipientId,
@@ -118,7 +119,7 @@ function addToOutbox(message, body) {
         status: message.status,
         body
     });
-    store.saveMessages("outbox", currentUser, outbox);
+    store.saveMessages("outbox", user, outbox);
     renderOutbox();
 }
 
@@ -141,13 +142,15 @@ async function poll() {
 
     try {
         const received = await api.fetchInbox();
-        if (currentUser !== user) return;
 
+        // Sunucu bu mesajları bir daha vermez, bu yüzden arada durdurulmuş olsa bile önce saklanır.
         if (received.length > 0) {
             inbox.push(...received.map(message => ({ ...message, received: message.kind === "text" })));
             store.saveMessages("inbox", user, inbox);
             renderInbox();
         }
+
+        if (currentUser !== user) return;
 
         await acknowledgeReceived();
         await refreshStatuses();
@@ -164,7 +167,11 @@ async function poll() {
         offline = error.status === 0;
     }
 
-    if (currentUser === user) timer = setTimeout(poll, POLL_INTERVAL);
+    if (currentUser === user) timer = setTimeout(runPoll, POLL_INTERVAL);
+}
+
+function runPoll() {
+    running = poll();
 }
 
 export function start(username, errorHandler) {
@@ -175,13 +182,15 @@ export function start(username, errorHandler) {
     renderInbox();
     outbox = store.loadMessages("outbox", username);
     renderOutbox();
-    poll();
+    runPoll();
 }
 
+// Süren sorgu bitince çözülen bir Promise döner.
 export function stop() {
     currentUser = null;
     clearTimeout(timer);
     offline = false;
+    return running;
 }
 
 function readRecipient() {
@@ -203,8 +212,9 @@ sendForm.addEventListener("submit", event => {
     }
 
     withBusy(sendForm.querySelector("[type=submit]"), async () => {
+        const user = currentUser;
         try {
-            addToOutbox(await api.sendText(recipient, text), text);
+            addToOutbox(user, await api.sendText(recipient, text), text);
             sendForm.elements.text.value = "";
             showNotice("Mesaj gönderildi.");
         } catch (error) {
@@ -229,8 +239,9 @@ sendFileButton.addEventListener("click", () => {
     }
 
     withBusy(sendFileButton, async () => {
+        const user = currentUser;
         try {
-            addToOutbox(await api.sendFile(recipient, file), file.name);
+            addToOutbox(user, await api.sendFile(recipient, file), file.name);
             sendForm.elements.file.value = "";
             showNotice("PDF gönderildi.");
         } catch (error) {

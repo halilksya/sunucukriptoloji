@@ -100,11 +100,13 @@ connectionForm.addEventListener("submit", event => {
     event.preventDefault();
 
     withBusy(event.submitter, async () => {
+        await messages.stop();
         try {
             await api.connect(new FormData(connectionForm).get("mode"));
             setSession({ ...session, connected: true });
             showNotice("Bağlandı.");
         } catch (error) {
+            render();
             handleError(error);
         }
     });
@@ -112,12 +114,14 @@ connectionForm.addEventListener("submit", event => {
 
 logoutButton.addEventListener("click", () => {
     withBusy(logoutButton, async () => {
+        await messages.stop();
         try {
             await api.logout();
             store.clearMessages(session.username);
             setSession(null);
             showNotice("Çıkış yapıldı.");
         } catch (error) {
+            render();
             handleError(error);
         }
     });
