@@ -24,7 +24,7 @@ function render() {
     logoutButton.hidden = session === null;
 
     if (session?.connected) {
-        messages.start(session.username, handleError);
+        messages.start(session, handleError);
         showView("messages");
     } else {
         messages.stop();

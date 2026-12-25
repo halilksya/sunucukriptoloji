@@ -1,4 +1,5 @@
 import * as api from "./api.js";
+import { decryptFile, decryptText, encryptFile, encryptText } from "./crypto.js";
 import * as store from "./store.js";
 import { showNotice, withBusy } from "./ui.js";
 
@@ -17,6 +18,7 @@ const inboxList = document.getElementById("inbox");
 const outboxList = document.getElementById("outbox");
 
 let currentUser = null;
+let aesKey = null;
 let onError = null;
 let inbox = [];
 let outbox = [];
@@ -71,7 +73,9 @@ function renderInbox() {
 
 async function download(message) {
     try {
-        const url = URL.createObjectURL(await api.downloadFile(message.messageId));
+        // Sunucu dosyayı mesajın geldiği andaki değil, şu anki moda göre gönderir.
+        const content = await api.downloadFile(message.messageId);
+        const url = URL.createObjectURL(aesKey ? await decryptFile(aesKey, content) : content);
         const link = document.createElement("a");
         link.href = url;
         link.download = message.fileName;
@@ -137,6 +141,11 @@ async function refreshStatuses() {
     }
 }
 
+function readMessage({ cipherText, ...message }) {
+    const text = cipherText ? decryptText(aesKey, cipherText) : message.text;
+    return { ...message, text, received: message.kind === "text" };
+}
+
 async function poll() {
     const user = currentUser;
 
@@ -145,7 +154,7 @@ async function poll() {
 
         // Sunucu bu mesajları bir daha vermez, bu yüzden arada durdurulmuş olsa bile önce saklanır.
         if (received.length > 0) {
-            inbox.push(...received.map(message => ({ ...message, received: message.kind === "text" })));
+            inbox.push(...received.map(readMessage));
             store.saveMessages("inbox", user, inbox);
             renderInbox();
         }
@@ -174,13 +183,14 @@ function runPoll() {
     running = poll();
 }
 
-export function start(username, errorHandler) {
+export function start(session, errorHandler) {
     stop();
-    currentUser = username;
+    currentUser = session.username;
+    aesKey = session.aesKey ?? null;
     onError = errorHandler;
-    inbox = store.loadMessages("inbox", username);
+    inbox = store.loadMessages("inbox", currentUser);
     renderInbox();
-    outbox = store.loadMessages("outbox", username);
+    outbox = store.loadMessages("outbox", currentUser);
     renderOutbox();
     runPoll();
 }
@@ -214,7 +224,8 @@ sendForm.addEventListener("submit", event => {
     withBusy(sendForm.querySelector("[type=submit]"), async () => {
         const user = currentUser;
         try {
-            addToOutbox(user, await api.sendText(recipient, text), text);
+            const content = aesKey ? { cipherText: encryptText(aesKey, text) } : { text };
+            addToOutbox(user, await api.sendText(recipient, content), text);
             sendForm.elements.text.value = "";
             showNotice("Mesaj gönderildi.");
         } catch (error) {
@@ -241,7 +252,8 @@ sendFileButton.addEventListener("click", () => {
     withBusy(sendFileButton, async () => {
         const user = currentUser;
         try {
-            addToOutbox(user, await api.sendFile(recipient, file), file.name);
+            const content = aesKey ? await encryptFile(aesKey, file) : file;
+            addToOutbox(user, await api.sendFile(recipient, content, file.name), file.name);
             sendForm.elements.file.value = "";
             showNotice("PDF gönderildi.");
         } catch (error) {
