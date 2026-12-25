@@ -146,6 +146,33 @@ a { color: var(--fog); }
 
 .clock-date { font-size: 15px; line-height: 1.2; }
 
+.tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.tabs button {
+    padding: 4px 16px;
+    color: var(--ink-soft);
+    font: 600 18px/1.4 Grenze, Georgia, serif;
+    background: linear-gradient(var(--moss-dark), var(--panel));
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+}
+
+.tabs button:hover { color: var(--ink); }
+
+.tabs button[aria-current="page"] {
+    padding: 8px 20px;
+    color: #e3e7e2;
+    font-size: 21px;
+    background: linear-gradient(var(--moss), var(--moss-dark));
+    border-color: var(--moss);
+}
+
 @media (max-width: 720px) {
     .page { padding-top: 84px; }
     .masthead { flex-direction: column; align-items: flex-start; gap: 4px; }
