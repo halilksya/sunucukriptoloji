@@ -43,7 +43,7 @@ Güvenli bir istemci, sunucu onun AES anahtarını alana kadar mesaj gönderemez
 1. Bir kez kayıt ol (`register`, HTTPS).
 2. Giriş yap (`login`, HTTPS) ve dönen token'ı sakla.
 3. `connect` ile mod seç.
-4. Güvenli moddaysan anahtar değişimini tamamla. (Anahtar değişimi endpoint'leri henüz eklenmedi.)
+4. Güvenli moddaysan anahtar değişimini tamamla (`init`, ardından `complete`).
 5. Metin ya da PDF gönder.
 6. Alıcı `inbox`'ı düzenli aralıklarla (1–2 sn) sorgular. Dosya mesajı varsa `file` ile indirir.
 7. Alıcı her mesaj için `ack` gönderir.
@@ -87,6 +87,35 @@ Gövdesi yoktur, token başlıktan alınır.
 Güvensiz modda `method` gönderilmez. Güvenli modda zorunludur.
 
 Tekrar `connect` çağırmak önceki oturumu ve anahtarı siler, güvenli modda anahtar değişimi yeniden yapılmalıdır.
+
+### `POST /api/key-exchange/init`
+
+Gövdesi yoktur. Yöntem, `connect`'te seçilen yöntemdir. Sadece güvenli modda çağrılabilir.
+
+```json
+{ "method": "rsa", "serverPublicData": "<Base64>", "keyGenerationMilliseconds": 12.34 }
+```
+
+### `POST /api/key-exchange/complete`
+
+```json
+{ "clientPayload": "<Base64>" }
+```
+
+Başarılı olunca sunucu bu kullanıcının AES anahtarını kaydeder ve güvenli mod mesajlaşması başlayabilir. Önce `init` çağrılmadıysa `409`, istemci verisi geçersizse `400` döner.
+
+### Anahtar dağıtım yöntemleri
+
+| Yöntem | `serverPublicData` | `clientPayload` | AES anahtarı |
+| --- | --- | --- | --- |
+| `rsa` | RSA-2048 açık anahtarı, SubjectPublicKeyInfo (DER), 294 byte | AES anahtarının RSA-OAEP-SHA256 ile şifrelenmiş hali, 256 byte | İstemcinin ürettiği 16 byte |
+| `dh` | RFC 7919 `ffdhe2048` grubunda sunucunun açık değeri, 256 byte big-endian | İstemcinin açık değeri, 256 byte big-endian | HKDF(ortak sır, 256 byte big-endian) |
+| `ecc` | P-256 açık anahtarı, SubjectPublicKeyInfo (DER), 91 byte | İstemcinin P-256 açık anahtarı, aynı biçimde | HKDF(ECDH x koordinatı, 32 byte) |
+| `kyber` | ML-KEM-768 encapsulation key, FIPS 203 ham biçimi, 1184 byte | Kapsül (ciphertext), 1088 byte | HKDF(32 byte ortak sır) |
+
+HKDF: SHA-256, salt boş, info `"CryptoRelayServer AES-128 key"` (ASCII), çıktı 16 byte.
+
+Kyber'de bozuk bir kapsül hata vermez (ML-KEM implicit rejection), sadece anahtarlar farklı çıkar ve ilk şifreli mesaj çözülemez.
 
 ### `POST /api/messages/text`
 
