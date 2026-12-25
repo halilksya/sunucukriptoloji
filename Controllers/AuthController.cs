@@ -2,6 +2,7 @@ using CryptoRelayServer.Auth;
 using CryptoRelayServer.Models;
 using CryptoRelayServer.Services;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CryptoRelayServer.Controllers;
@@ -10,6 +11,8 @@ namespace CryptoRelayServer.Controllers;
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {
+    public const string WebClientPolicy = "WebClient";
+
     private const uint MinimumPasswordLength = 6;
     private const uint MaximumUsernameLength = 32;
 
@@ -26,6 +29,7 @@ public class AuthController : ControllerBase
 
     [AllowAnonymous]
     [RequireHttps]
+    [EnableCors(WebClientPolicy)]
     [HttpPost("register")]
     public IActionResult Register(AuthRequest request)
     {
@@ -47,6 +51,7 @@ public class AuthController : ControllerBase
 
     [AllowAnonymous]
     [RequireHttps]
+    [EnableCors(WebClientPolicy)]
     [HttpPost("login")]
     public IActionResult Login(AuthRequest request)
     {

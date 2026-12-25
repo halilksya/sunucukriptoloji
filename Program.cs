@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.OpenApi;
 using CryptoRelayServer.Auth;
+using CryptoRelayServer.Controllers;
 using CryptoRelayServer.Crypto;
 using CryptoRelayServer.Services;
 
@@ -42,11 +43,21 @@ builder.Services.AddAuthentication(TokenAuthenticationHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, TokenAuthenticationHandler>(TokenAuthenticationHandler.SchemeName, null);
 builder.Services.AddAuthorization();
 
+// Web arayüzü HTTP'den (5050) açılır, kayıt ve giriş isteklerini HTTPS'e (5051) gönderir.
+builder.Services.AddCors(options => options.AddPolicy(AuthController.WebClientPolicy, policy => policy
+    .SetIsOriginAllowed(origin => Uri.TryCreate(origin, UriKind.Absolute, out Uri? uri) && uri is { Scheme: "http", Port: 5050 })
+    .WithMethods("POST")
+    .WithHeaders("Content-Type")));
+
 var app = builder.Build();
 
 app.UseSwagger();
 app.UseSwaggerUI();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 

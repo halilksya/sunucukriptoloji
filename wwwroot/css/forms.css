@@ -1,0 +1,89 @@
+.form { display: grid; gap: 12px; }
+
+.form label { display: grid; gap: 3px; font-weight: 600; }
+
+.form :is(input:not([type="radio"]), textarea) {
+    width: 100%;
+    padding: 8px 10px;
+    color: var(--ink);
+    font: 400 19px/1.4 Grenze, Georgia, serif;
+    background: var(--field);
+    border: 1px solid #66776c;
+    border-radius: 2px;
+}
+
+.form textarea { resize: vertical; }
+
+.form ::file-selector-button {
+    margin-right: 10px;
+    padding: 3px 12px;
+    color: var(--ink);
+    font: 400 16px/1.4 Grenze, Georgia, serif;
+    background: var(--moss-dark);
+    border: 1px solid var(--moss);
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.form ::placeholder { color: var(--ink-soft); }
+
+main button {
+    justify-self: start;
+    padding: 7px 18px;
+    color: #e3e7e2;
+    font: 600 18px/1.4 Grenze, Georgia, serif;
+    background: linear-gradient(#45584c, var(--moss-dark));
+    border: 1px solid var(--moss);
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+main button:hover { background: #45584c; }
+main button:active { transform: translateY(1px); }
+main button:disabled { opacity: .6; cursor: progress; }
+
+.box .hint { margin: 0; color: var(--ink-soft); font-size: 17px; }
+
+.notice {
+    margin: 0 12px 12px;
+    padding: 9px 14px;
+    background: var(--moss-dark);
+    border: 1px solid var(--moss);
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+}
+
+.notice.is-error { color: var(--ember); background: #241815; border-color: #7a4c3c; }
+.notice a { color: inherit; }
+
+.modes { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.modes legend { margin-bottom: 6px; font-weight: 600; }
+
+.form .mode {
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 11px 14px;
+    font-weight: 400;
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+}
+
+.mode strong { display: block; }
+.mode input { margin-top: 6px; accent-color: var(--moss); }
+.mode:has(:checked) { background: #1d2722; border-color: var(--moss); }
+.mode.is-disabled { color: var(--ink-soft); background: transparent; border-style: dashed; }
+
+.send-row {
+    display: grid;
+    grid-template-columns: 1fr 140px;
+    gap: 12px;
+    align-items: end;
+}
+
+.send-row button { justify-self: stretch; }
+
+@media (max-width: 720px) {
+    .send-row { grid-template-columns: 1fr; }
+}
