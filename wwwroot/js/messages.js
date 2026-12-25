@@ -5,14 +5,21 @@ import { showNotice, withBusy } from "./ui.js";
 // Kestrel varsayılan olarak 30.000.000 byte üstündeki istekleri reddeder.
 const MAX_FILE_SIZE = 29_000_000;
 const POLL_INTERVAL = 2000;
+const STATUS_LABELS = {
+    pending: "Bekliyor",
+    delivered: "Teslim edildi",
+    acknowledged: "Onaylandı"
+};
 
 const sendForm = document.getElementById("send-form");
 const sendFileButton = document.getElementById("send-file");
 const inboxList = document.getElementById("inbox");
+const outboxList = document.getElementById("outbox");
 
 let currentUser = null;
 let onError = null;
 let inbox = [];
+let outbox = [];
 let timer = null;
 let offline = false;
 
@@ -90,6 +97,45 @@ async function acknowledgeReceived() {
     }
 }
 
+function renderOutbox() {
+    outboxList.replaceChildren(...outbox.toReversed().map(message => {
+        const item = createItem(message.recipientId, message.createdAt, message.body);
+        const status = document.createElement("div");
+        status.className = `message-status is-${message.status}`;
+        status.textContent = STATUS_LABELS[message.status];
+        item.append(status);
+        return item;
+    }));
+
+    document.getElementById("outbox-empty").hidden = outbox.length > 0;
+}
+
+function addToOutbox(message, body) {
+    outbox.push({
+        messageId: message.messageId,
+        recipientId: message.recipientId,
+        createdAt: message.createdAt,
+        status: message.status,
+        body
+    });
+    store.saveMessages("outbox", currentUser, outbox);
+    renderOutbox();
+}
+
+async function refreshStatuses() {
+    const user = currentUser;
+
+    for (const message of outbox.filter(item => item.status !== "acknowledged")) {
+        const status = await api.fetchStatus(message.messageId);
+        if (currentUser !== user) return;
+        if (status === message.status) continue;
+
+        message.status = status;
+        store.saveMessages("outbox", user, outbox);
+        renderOutbox();
+    }
+}
+
 async function poll() {
     const user = currentUser;
 
@@ -104,6 +150,7 @@ async function poll() {
         }
 
         await acknowledgeReceived();
+        await refreshStatuses();
 
         if (offline) {
             offline = false;
@@ -126,6 +173,8 @@ export function start(username, errorHandler) {
     onError = errorHandler;
     inbox = store.loadMessages("inbox", username);
     renderInbox();
+    outbox = store.loadMessages("outbox", username);
+    renderOutbox();
     poll();
 }
 
@@ -155,7 +204,7 @@ sendForm.addEventListener("submit", event => {
 
     withBusy(sendForm.querySelector("[type=submit]"), async () => {
         try {
-            await api.sendText(recipient, text);
+            addToOutbox(await api.sendText(recipient, text), text);
             sendForm.elements.text.value = "";
             showNotice("Mesaj gönderildi.");
         } catch (error) {
@@ -181,7 +230,7 @@ sendFileButton.addEventListener("click", () => {
 
     withBusy(sendFileButton, async () => {
         try {
-            await api.sendFile(recipient, file);
+            addToOutbox(await api.sendFile(recipient, file), file.name);
             sendForm.elements.file.value = "";
             showNotice("PDF gönderildi.");
         } catch (error) {

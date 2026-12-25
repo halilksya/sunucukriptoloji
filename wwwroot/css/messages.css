@@ -35,3 +35,10 @@
 .message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .message button { margin-top: 6px; padding: 3px 12px; font-size: 16px; }
+
+.message-status { font-size: 16px; color: var(--ink-soft); }
+.message-status.is-acknowledged { color: var(--fog); }
+
+@media (min-width: 721px) {
+    .mailboxes { grid-template-columns: 1fr 1fr; }
+}

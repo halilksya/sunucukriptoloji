@@ -90,3 +90,8 @@ export async function downloadFile(messageId) {
 export async function acknowledge(messageId) {
     await send(`/api/messages/${messageId}/ack`, { method: "POST" });
 }
+
+export async function fetchStatus(messageId) {
+    const response = await send(`/api/messages/${messageId}`);
+    return (await response.json()).status;
+}
