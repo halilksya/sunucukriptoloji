@@ -36,6 +36,7 @@ builder.Services.AddSingleton<SessionService>();
 builder.Services.AddSingleton<MessageStore>();
 builder.Services.AddSingleton<FileStorageService>();
 builder.Services.AddSingleton<AccountService>();
+builder.Services.AddSingleton<KeyExchangeService>();
 
 builder.Services.AddAuthentication(TokenAuthenticationHandler.SchemeName)
     .AddScheme<AuthenticationSchemeOptions, TokenAuthenticationHandler>(TokenAuthenticationHandler.SchemeName, null);
