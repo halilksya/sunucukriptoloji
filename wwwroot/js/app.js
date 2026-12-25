@@ -1,12 +1,20 @@
 import * as api from "./api.js";
 import * as store from "./store.js";
+import { exchangeKey } from "./key-exchange.js";
 import * as messages from "./messages.js";
 import { hideNotice, showCertificateNotice, showNotice, showView, withBusy } from "./ui.js";
 
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
 const connectionForm = document.getElementById("connection-form");
+const methodFields = document.getElementById("methods");
 const logoutButton = document.getElementById("logout");
+
+const MODE_LABELS = {
+    insecure: "Güvensiz",
+    rsa: "Güvenli, RSA",
+    dh: "Güvenli, Diffie-Hellman"
+};
 
 let session = store.loadSession();
 
@@ -24,6 +32,7 @@ function render() {
     logoutButton.hidden = session === null;
 
     if (session?.connected) {
+        document.getElementById("connection-mode").textContent = MODE_LABELS[session.method ?? "insecure"];
         messages.start(session, handleError);
         showView("messages");
     } else {
@@ -96,14 +105,28 @@ registerForm.addEventListener("submit", event => {
     });
 });
 
+function updateMethodFields() {
+    const secure = connectionForm.elements.mode.value === "secure";
+    methodFields.hidden = !secure;
+    methodFields.disabled = !secure;
+}
+
+connectionForm.addEventListener("change", updateMethodFields);
+
 connectionForm.addEventListener("submit", event => {
     event.preventDefault();
+
+    const { mode, method } = Object.fromEntries(new FormData(connectionForm));
 
     withBusy(event.submitter, async () => {
         await messages.stop();
         try {
-            await api.connect(new FormData(connectionForm).get("mode"));
-            setSession({ ...session, connected: true });
+            await api.connect(mode, method);
+            // Sunucu eski anahtarı sildi, değişim yarıda kalırsa eski oturumla devam edilmemeli.
+            setSession({ username: session.username, token: session.token, connected: false });
+
+            const aesKey = mode === "secure" ? await exchangeKey(method) : undefined;
+            setSession({ ...session, connected: true, method, aesKey });
             showNotice("Bağlandı.");
         } catch (error) {
             render();
@@ -127,4 +150,5 @@ logoutButton.addEventListener("click", () => {
     });
 });
 
+updateMethodFields();
 render();
