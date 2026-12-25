@@ -1,0 +1,60 @@
+// Kayıt ve giriş sadece HTTPS (5051) üzerinden kabul edilir, diğer istekler sayfanın kendi adresine gider.
+const secureOrigin = location.protocol === "https:" ? location.origin : `https://${location.hostname}:5051`;
+
+export const certificateUrl = `${secureOrigin}/certificate.html`;
+
+export class ApiError extends Error {
+    constructor(message, status) {
+        super(message);
+        this.status = status;
+    }
+}
+
+let token = null;
+
+export function setToken(value) {
+    token = value;
+}
+
+async function readError(response) {
+    const body = await response.text();
+
+    if (response.headers.get("Content-Type")?.includes("json")) {
+        const { title } = JSON.parse(body);
+        return title;
+    }
+
+    return body;
+}
+
+async function send(path, { method = "GET", json, form, origin = "" } = {}) {
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (json) headers["Content-Type"] = "application/json";
+
+    let response;
+    try {
+        response = await fetch(origin + path, { method, headers, body: json ? JSON.stringify(json) : form });
+    } catch {
+        // Tarayıcı, kapalı sunucu ile onaylanmamış sertifikayı ayırt ettirmez.
+        throw new ApiError("Sunucuya ulaşılamadı.", 0);
+    }
+
+    if (!response.ok)
+        throw new ApiError(await readError(response) || `İstek başarısız oldu (${response.status}).`, response.status);
+
+    return response;
+}
+
+export async function register(username, password) {
+    await send("/api/auth/register", { method: "POST", json: { username, password }, origin: secureOrigin });
+}
+
+export async function login(username, password) {
+    const response = await send("/api/auth/login", { method: "POST", json: { username, password }, origin: secureOrigin });
+    return response.json();
+}
+
+export async function logout() {
+    await send("/api/auth/logout", { method: "POST" });
+}
