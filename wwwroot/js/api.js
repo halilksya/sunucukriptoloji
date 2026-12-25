@@ -59,8 +59,17 @@ export async function logout() {
     await send("/api/auth/logout", { method: "POST" });
 }
 
-export async function connect(mode) {
-    await send("/api/session/connect", { method: "POST", json: { mode } });
+export async function connect(mode, method) {
+    await send("/api/session/connect", { method: "POST", json: { mode, method } });
+}
+
+export async function initKeyExchange() {
+    const response = await send("/api/key-exchange/init", { method: "POST" });
+    return response.json();
+}
+
+export async function completeKeyExchange(clientPayload) {
+    await send("/api/key-exchange/complete", { method: "POST", json: { clientPayload } });
 }
 
 export async function sendText(recipientId, text) {
