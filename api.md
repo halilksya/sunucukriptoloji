@@ -2,6 +2,7 @@
 
 - **Adres:** `http://<sunucu-ip>:5050` (kayıt ve giriş hariç her şey)
 - **Güvenli adres:** `https://<sunucu-ip>:5051` (sadece kayıt ve giriş)
+- **Web arayüzü:** `http://<sunucu-ip>:5050` (ayrıntılar en altta)
 - **Swagger:** `http://<sunucu-ip>:5050/swagger` ve `https://<sunucu-ip>:5051/swagger`
 
 ## Genel kurallar
@@ -155,3 +156,12 @@ Mesajın durumu: `pending` → `delivered` → `acknowledged`. Sadece gönderen 
 ### `GET /api/session` ve `GET /api/health`
 
 Bağlı istemcilerin listesi ve sunucu kontrolü. Test içindir. `health` token istemez.
+
+## Web arayüzü
+
+Sunucu çalışınca `http://<sunucu-ip>:5050` adresinden açılır, dosyaları `wwwroot` klasöründedir. Ayrı bir kurulum ya da derleme gerektirmez.
+
+- Kayıt ve giriş HTTPS (5051) üzerinden yapılır. Geliştirme sertifikası kullanıldığı için her tarayıcıda bir kez giriş ekranındaki **Sertifikayı onayla** bağlantısına girilip uyarı onaylanmalıdır.
+- Şimdilik sadece güvensiz mod kullanılabilir. Güvenli mod, anahtar değişimi yöntemleri eklenince açılacaktır.
+- Metin mesajı ekrana gelince, PDF ise indirilince `ack` gönderilir.
+- Oturum ve mesajlar tarayıcı sekmesinde saklanır. Aynı bilgisayarda iki hesabı denemek için iki ayrı sekme açılabilir.
