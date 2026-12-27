@@ -1,5 +1,6 @@
 // sessionStorage sekmeye özeldir: yenilemede silinmez, iki sekmede iki ayrı hesap açılabilir.
 const SESSION_KEY = "papirus.session";
+const COUNTER_KEY = "papirus.counter";
 
 function read(key, fallback) {
     return JSON.parse(sessionStorage.getItem(key)) ?? fallback;
@@ -15,6 +16,13 @@ export function saveSession(session) {
 
 export function clearSession() {
     sessionStorage.removeItem(SESSION_KEY);
+}
+
+// Sayfa yenilense de artmaya devam eder, sunucu eski sayaçlı isteği reddeder.
+export function nextTokenCounter() {
+    const counter = read(COUNTER_KEY, 0) + 1;
+    sessionStorage.setItem(COUNTER_KEY, counter);
+    return counter;
 }
 
 // Sunucu her mesajı bir kez verir, bu yüzden gelenler burada saklanır.

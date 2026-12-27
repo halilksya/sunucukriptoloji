@@ -23,7 +23,7 @@ function setTabHidden(name, hidden) {
 }
 
 function render() {
-    api.setToken(session?.token ?? null);
+    api.setSession(session);
 
     setTabHidden("login", session !== null);
     setTabHidden("register", session !== null);

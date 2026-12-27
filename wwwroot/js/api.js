@@ -1,3 +1,6 @@
+import { encryptText } from "./crypto.js";
+import { nextTokenCounter } from "./store.js";
+
 // Kayıt ve giriş sadece HTTPS (5051) üzerinden kabul edilir, diğer istekler sayfanın kendi adresine gider.
 const secureOrigin = location.protocol === "https:" ? location.origin : `https://${location.hostname}:5051`;
 
@@ -10,10 +13,19 @@ export class ApiError extends Error {
     }
 }
 
-let token = null;
+let session = null;
+let queue = Promise.resolve();
 
-export function setToken(value) {
-    token = value;
+export function setSession(value) {
+    session = value;
+}
+
+// Sunucu, anahtar değişiminden sonra token'ı sadece şifreli ve artan bir sayaçla kabul eder.
+function createAuthorization() {
+    const { username, token, aesKey } = session;
+    if (!aesKey) return `Bearer ${token}`;
+
+    return `Encrypted ${encodeURIComponent(username)}:${encryptText(aesKey, `${token}:${nextTokenCounter()}`)}`;
 }
 
 async function readError(response) {
@@ -27,9 +39,9 @@ async function readError(response) {
     return body;
 }
 
-async function send(path, { method = "GET", json, form, origin = "" } = {}) {
+async function request(path, { method = "GET", json, form, origin = "" } = {}) {
     const headers = {};
-    if (token) headers.Authorization = `Bearer ${token}`;
+    if (session) headers.Authorization = createAuthorization();
     if (json) headers["Content-Type"] = "application/json";
 
     let response;
@@ -43,6 +55,13 @@ async function send(path, { method = "GET", json, form, origin = "" } = {}) {
     if (!response.ok)
         throw new ApiError(await readError(response) || `İstek başarısız oldu (${response.status}).`, response.status);
 
+    return response;
+}
+
+// Sayaçlar sunucuya sırayla varsın diye her istek bir öncekinin bitmesini bekler.
+function send(path, options) {
+    const response = queue.then(() => request(path, options));
+    queue = response.catch(() => {});
     return response;
 }
 
