@@ -81,20 +81,11 @@ body::after {
 }
 
 .house {
-    padding-bottom: 12px;
+    padding: 12px 0;
     background: var(--house);
     border: 1px solid var(--deep);
     border-radius: 2px;
     box-shadow: 0 0 0 1px var(--line), 0 10px 40px rgb(0 0 0 / .7);
-}
-
-.awning {
-    height: 38px;
-    margin-bottom: 10px;
-    background:
-        linear-gradient(90deg, var(--deep) 1px, var(--moss-dark) 1px 35px, var(--deep) 35px) 0 0 / 36px 15px repeat-x,
-        radial-gradient(circle at 18px 15px, var(--moss-dark) 17px, var(--deep) 18px 20px, transparent 21px) 0 0 / 36px 38px repeat-x;
-    border-top: 4px solid var(--deep);
 }
 
 main { padding: 0 12px; }
