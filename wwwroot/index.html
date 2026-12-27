@@ -31,7 +31,6 @@
         </header>
 
         <div class="house">
-            <div class="awning" aria-hidden="true"></div>
             <p id="notice" class="notice" role="status" hidden></p>
 
             <main>
@@ -81,16 +80,37 @@
                                     <span><strong>Güvenli</strong> AES ile şifreli iletim.</span>
                                 </label>
                             </fieldset>
-                            <fieldset id="methods" class="modes" hidden disabled>
-                                <legend>Anahtar değişimi</legend>
-                                <label class="mode">
-                                    <input type="radio" name="method" value="rsa" checked>
-                                    <strong>RSA</strong>
-                                </label>
-                                <label class="mode">
-                                    <input type="radio" name="method" value="dh">
-                                    <strong>Diffie-Hellman</strong>
-                                </label>
+                            <fieldset id="secure-options" class="modes" hidden disabled>
+                                <fieldset class="modes choices">
+                                    <legend>Anahtar değişimi</legend>
+                                    <label class="mode">
+                                        <input type="radio" name="method" value="rsa" checked>
+                                        <strong>RSA</strong>
+                                    </label>
+                                    <label class="mode">
+                                        <input type="radio" name="method" value="dh">
+                                        <strong>Diffie-Hellman</strong>
+                                    </label>
+                                    <label class="mode">
+                                        <input type="radio" name="method" value="ecc">
+                                        <strong>ECC</strong>
+                                    </label>
+                                    <label class="mode">
+                                        <input type="radio" name="method" value="kyber">
+                                        <strong>Kyber</strong>
+                                    </label>
+                                </fieldset>
+                                <fieldset class="modes choices">
+                                    <legend>AES</legend>
+                                    <label class="mode">
+                                        <input type="radio" name="aes" value="library" checked>
+                                        <span><strong>Kütüphane</strong> node-forge</span>
+                                    </label>
+                                    <label class="mode">
+                                        <input type="radio" name="aes" value="manual">
+                                        <span><strong>Manuel</strong> libcaesar</span>
+                                    </label>
+                                </fieldset>
                             </fieldset>
                             <button type="submit">Bağlan</button>
                         </form>

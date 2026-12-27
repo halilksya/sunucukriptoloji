@@ -205,6 +205,7 @@ Bağlı istemcilerin listesi ve sunucu kontrolü. Test içindir. `health` token 
 Sunucu çalışınca `http://<sunucu-ip>:5050` adresinden açılır, dosyaları `wwwroot` klasöründedir. Ayrı bir kurulum ya da derleme gerektirmez.
 
 - Kayıt ve giriş HTTPS (5051) üzerinden yapılır. Geliştirme sertifikası kullanıldığı için her tarayıcıda bir kez ilk kayıt ya da giriş denemesinde çıkan **Sertifikayı onayla** bağlantısına girilip uyarı onaylanmalıdır.
-- Güvenli modda RSA ve Diffie-Hellman kullanılabilir. Şifreleme tarayıcıda `wwwroot/lib` içindeki node-forge kütüphanesiyle yapılır.
+- Güvenli modda RSA, Diffie-Hellman, ECC ve Kyber kullanılabilir. RSA ve Diffie-Hellman için node-forge, ECC ve Kyber için noble kütüphanesi kullanılır (`wwwroot/lib`).
+- AES için iki seçenek vardır: **Kütüphane** node-forge'u, **Manuel** ise Batuhan'ın yazdığı libcaesar'ı kullanır. libcaesar WebAssembly'ye derlenmiştir, derleme komutu `wwwroot/lib/libcaesar.NOTICE.txt` dosyasındadır. İkisi aynı biçimde şifreler, iki kullanıcı farklı seçim yapabilir. Manuel AES büyük PDF'lerde belirgin şekilde yavaştır.
 - Metin mesajı ekrana gelince, PDF ise indirilince `ack` gönderilir.
 - Oturum ve mesajlar tarayıcı sekmesinde saklanır. Aynı bilgisayarda iki hesabı denemek için iki ayrı sekme açılabilir.

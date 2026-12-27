@@ -18,7 +18,7 @@ const inboxList = document.getElementById("inbox");
 const outboxList = document.getElementById("outbox");
 
 let currentUser = null;
-let aesKey = null;
+let cipher = null;
 let onError = null;
 let inbox = [];
 let outbox = [];
@@ -75,7 +75,7 @@ async function download(message) {
     try {
         // Sunucu dosyayı mesajın geldiği andaki değil, şu anki moda göre gönderir.
         const content = await api.downloadFile(message.messageId);
-        const url = URL.createObjectURL(aesKey ? await decryptFile(aesKey, content) : content);
+        const url = URL.createObjectURL(cipher ? await decryptFile(cipher, content) : content);
         const link = document.createElement("a");
         link.href = url;
         link.download = message.fileName;
@@ -142,7 +142,7 @@ async function refreshStatuses() {
 }
 
 function readMessage({ cipherText, ...message }) {
-    const text = cipherText ? decryptText(aesKey, cipherText) : message.text;
+    const text = cipherText ? decryptText(cipher, cipherText) : message.text;
     return { ...message, text, received: message.kind === "text" };
 }
 
@@ -186,7 +186,7 @@ function runPoll() {
 export function start(session, errorHandler) {
     stop();
     currentUser = session.username;
-    aesKey = session.aesKey ?? null;
+    cipher = session.cipher ?? null;
     onError = errorHandler;
     inbox = store.loadMessages("inbox", currentUser);
     renderInbox();
@@ -224,7 +224,7 @@ sendForm.addEventListener("submit", event => {
     withBusy(sendForm.querySelector("[type=submit]"), async () => {
         const user = currentUser;
         try {
-            const content = aesKey ? { cipherText: encryptText(aesKey, text) } : { text };
+            const content = cipher ? { cipherText: encryptText(cipher, text) } : { text };
             addToOutbox(user, await api.sendText(recipient, content), text);
             sendForm.elements.text.value = "";
             showNotice("Mesaj gönderildi.");
@@ -252,7 +252,7 @@ sendFileButton.addEventListener("click", () => {
     withBusy(sendFileButton, async () => {
         const user = currentUser;
         try {
-            const content = aesKey ? await encryptFile(aesKey, file) : file;
+            const content = cipher ? await encryptFile(cipher, file) : file;
             addToOutbox(user, await api.sendFile(recipient, content, file.name), file.name);
             sendForm.elements.file.value = "";
             showNotice("PDF gönderildi.");

@@ -1,0 +1,10 @@
+libcaesar.wasm, Batuhan Torlak'ın libcaesar kütüphanesinin WebAssembly derlemesidir.
+
+Kaynak:  https://github.com/BatuhanTorlak/libcaesar (a13a036)
+Lisans:  LGPL-2.1, libcaesar.LICENSE.md
+Değişiklik: src/aes.zig içindeki iki "internalDencrypt" çağrısı "internalDecrypt" olarak
+            düzeltildi. Düzeltmeden a13a036 derlenmiyor.
+
+Derleme (Zig 0.16.0, düzeltme yapılmış libcaesar klasöründe):
+
+zig build-exe -fno-entry -rdynamic -target wasm32-freestanding -O ReleaseSmall -fstrip --dep libcaesar -Mroot=exports/libcaesar.c.zig -Mlibcaesar=src/libcaesar.zig -femit-bin=libcaesar.wasm
