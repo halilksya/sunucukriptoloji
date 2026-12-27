@@ -59,6 +59,8 @@ main button:disabled { opacity: .6; cursor: progress; }
 .modes { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
 .modes legend { margin-bottom: 6px; font-weight: 600; }
 
+.choices { grid-template-columns: 1fr 1fr; }
+
 .form .mode {
     grid-template-columns: auto 1fr;
     gap: 12px;

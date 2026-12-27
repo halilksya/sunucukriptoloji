@@ -1,6 +1,6 @@
 import * as api from "./api.js";
 import { AES_KEY_SIZE, randomBinary, toBinary, toBytes } from "./crypto.js";
-import { p256 } from "../lib/noble.min.js";
+import { ml_kem768, p256 } from "../lib/noble.min.js";
 
 const forge = window.forge;
 const BigInteger = forge.jsbn.BigInteger;
@@ -89,7 +89,13 @@ function respondEcc(serverPublicData) {
     };
 }
 
-const responders = { rsa: respondRsa, dh: respondDh, ecc: respondEcc };
+// Ortak sırrı istemci üretir, sunucunun anahtarıyla kapsülleyip gönderir (ML-KEM-768).
+function respondKyber(serverPublicData) {
+    const { cipherText, sharedSecret } = ml_kem768.encapsulate(toBytes(serverPublicData));
+    return { aesKey: deriveAesKey(toBinary(sharedSecret)), clientPayload: toBinary(cipherText) };
+}
+
+const responders = { rsa: respondRsa, dh: respondDh, ecc: respondEcc, kyber: respondKyber };
 
 export async function exchangeKey(method) {
     const { serverPublicData } = await api.initKeyExchange();

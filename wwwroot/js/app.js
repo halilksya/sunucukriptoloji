@@ -14,7 +14,8 @@ const MODE_LABELS = {
     insecure: "Güvensiz",
     rsa: "Güvenli, RSA",
     dh: "Güvenli, Diffie-Hellman",
-    ecc: "Güvenli, ECC"
+    ecc: "Güvenli, ECC",
+    kyber: "Güvenli, Kyber"
 };
 
 let session = store.loadSession();

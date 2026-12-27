@@ -80,7 +80,7 @@
                                     <span><strong>Güvenli</strong> AES ile şifreli iletim.</span>
                                 </label>
                             </fieldset>
-                            <fieldset id="methods" class="modes" hidden disabled>
+                            <fieldset id="methods" class="modes choices" hidden disabled>
                                 <legend>Anahtar değişimi</legend>
                                 <label class="mode">
                                     <input type="radio" name="method" value="rsa" checked>
@@ -93,6 +93,10 @@
                                 <label class="mode">
                                     <input type="radio" name="method" value="ecc">
                                     <strong>ECC</strong>
+                                </label>
+                                <label class="mode">
+                                    <input type="radio" name="method" value="kyber">
+                                    <strong>Kyber</strong>
                                 </label>
                             </fieldset>
                             <button type="submit">Bağlan</button>
