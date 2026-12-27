@@ -1,5 +1,6 @@
 import * as api from "./api.js";
-import { AES_KEY_SIZE, randomBinary } from "./crypto.js";
+import { AES_KEY_SIZE, randomBinary, toBinary, toBytes } from "./crypto.js";
+import { p256 } from "../lib/noble.min.js";
 
 const forge = window.forge;
 const BigInteger = forge.jsbn.BigInteger;
@@ -17,6 +18,9 @@ const DH_PRIME = new BigInteger(
     "c58ef1837d1683b2c6f34a26c1b2effa886b423861285c97ffffffffffffffff", 16);
 const DH_SIZE = 256;
 const DH_PRIVATE_KEY_SIZE = 32;
+
+// P-256 açık anahtarının SubjectPublicKeyInfo (DER) başlığı sabittir, ardından 65 byte'lık nokta gelir.
+const P256_HEADER = forge.util.hexToBytes("3059301306072a8648ce3d020106082a8648ce3d030107034200");
 
 const HKDF_INFO = "CryptoRelayServer AES-128 key";
 
@@ -70,7 +74,22 @@ function respondDh(serverPublicData) {
     };
 }
 
-const responders = { rsa: respondRsa, dh: respondDh };
+// Diffie-Hellman'ın eliptik eğri hali. Ortak sır, ortak noktanın x koordinatıdır.
+function respondEcc(serverPublicData) {
+    if (!serverPublicData.startsWith(P256_HEADER))
+        throw new api.ApiError("Sunucunun ECC anahtarı geçersiz.");
+
+    const serverPublicKey = toBytes(serverPublicData.slice(P256_HEADER.length));
+    const { secretKey } = p256.keygen();
+    const sharedPoint = p256.getSharedSecret(secretKey, serverPublicKey);
+
+    return {
+        aesKey: deriveAesKey(toBinary(sharedPoint.slice(1))),
+        clientPayload: P256_HEADER + toBinary(p256.getPublicKey(secretKey, false))
+    };
+}
+
+const responders = { rsa: respondRsa, dh: respondDh, ecc: respondEcc };
 
 export async function exchangeKey(method) {
     const { serverPublicData } = await api.initKeyExchange();

@@ -9,8 +9,12 @@ export function toBytes(binary) {
     return forge.util.binary.raw.decode(binary);
 }
 
+export function toBinary(bytes) {
+    return forge.util.binary.raw.encode(bytes);
+}
+
 export function randomBinary(size) {
-    return forge.util.binary.raw.encode(crypto.getRandomValues(new Uint8Array(size)));
+    return toBinary(crypto.getRandomValues(new Uint8Array(size)));
 }
 
 // Şifreli veri = IV (16 byte) || AES-128-CBC şifreli metin (PKCS7)

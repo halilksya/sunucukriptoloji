@@ -13,7 +13,8 @@ const logoutButton = document.getElementById("logout");
 const MODE_LABELS = {
     insecure: "Güvensiz",
     rsa: "Güvenli, RSA",
-    dh: "Güvenli, Diffie-Hellman"
+    dh: "Güvenli, Diffie-Hellman",
+    ecc: "Güvenli, ECC"
 };
 
 let session = store.loadSession();
