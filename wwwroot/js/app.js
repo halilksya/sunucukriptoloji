@@ -7,21 +7,20 @@ import { hideNotice, showCertificateNotice, showNotice, showView, withBusy } fro
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
 const connectionForm = document.getElementById("connection-form");
-const methodFields = document.getElementById("methods");
+const secureFields = document.getElementById("secure-options");
 const logoutButton = document.getElementById("logout");
 
-const MODE_LABELS = {
-    insecure: "Güvensiz",
-    rsa: "Güvenli, RSA",
-    dh: "Güvenli, Diffie-Hellman",
-    ecc: "Güvenli, ECC",
-    kyber: "Güvenli, Kyber"
-};
+const METHOD_LABELS = { rsa: "RSA", dh: "Diffie-Hellman", ecc: "ECC", kyber: "Kyber" };
+const AES_LABELS = { library: "kütüphane AES", manual: "manuel AES" };
 
 let session = store.loadSession();
 
 function setTabHidden(name, hidden) {
     document.querySelector(`[data-tab="${name}"]`).hidden = hidden;
+}
+
+function describeMode({ method, cipher }) {
+    return cipher ? `Güvenli, ${METHOD_LABELS[method]}, ${AES_LABELS[cipher.aes]}` : "Güvensiz";
 }
 
 function render() {
@@ -34,7 +33,7 @@ function render() {
     logoutButton.hidden = session === null;
 
     if (session?.connected) {
-        document.getElementById("connection-mode").textContent = MODE_LABELS[session.method ?? "insecure"];
+        document.getElementById("connection-mode").textContent = describeMode(session);
         messages.start(session, handleError);
         showView("messages");
     } else {
@@ -107,18 +106,18 @@ registerForm.addEventListener("submit", event => {
     });
 });
 
-function updateMethodFields() {
+function updateSecureFields() {
     const secure = connectionForm.elements.mode.value === "secure";
-    methodFields.hidden = !secure;
-    methodFields.disabled = !secure;
+    secureFields.hidden = !secure;
+    secureFields.disabled = !secure;
 }
 
-connectionForm.addEventListener("change", updateMethodFields);
+connectionForm.addEventListener("change", updateSecureFields);
 
 connectionForm.addEventListener("submit", event => {
     event.preventDefault();
 
-    const { mode, method } = Object.fromEntries(new FormData(connectionForm));
+    const { mode, method, aes } = Object.fromEntries(new FormData(connectionForm));
 
     withBusy(event.submitter, async () => {
         await messages.stop();
@@ -127,8 +126,8 @@ connectionForm.addEventListener("submit", event => {
             // Sunucu eski anahtarı sildi, değişim yarıda kalırsa eski oturumla devam edilmemeli.
             setSession({ username: session.username, token: session.token, connected: false });
 
-            const aesKey = mode === "secure" ? await exchangeKey(method) : undefined;
-            setSession({ ...session, connected: true, method, aesKey });
+            const cipher = mode === "secure" ? { aes, key: await exchangeKey(method) } : undefined;
+            setSession({ ...session, connected: true, method, cipher });
             showNotice("Bağlandı.");
         } catch (error) {
             render();
@@ -152,5 +151,5 @@ logoutButton.addEventListener("click", () => {
     });
 });
 
-updateMethodFields();
+updateSecureFields();
 render();

@@ -22,10 +22,10 @@ export function setSession(value) {
 
 // Sunucu, anahtar değişiminden sonra token'ı sadece şifreli ve artan bir sayaçla kabul eder.
 function createAuthorization() {
-    const { username, token, aesKey } = session;
-    if (!aesKey) return `Bearer ${token}`;
+    const { username, token, cipher } = session;
+    if (!cipher) return `Bearer ${token}`;
 
-    return `Encrypted ${encodeURIComponent(username)}:${encryptText(aesKey, `${token}:${nextTokenCounter()}`)}`;
+    return `Encrypted ${encodeURIComponent(username)}:${encryptText(cipher, `${token}:${nextTokenCounter()}`)}`;
 }
 
 async function readError(response) {
